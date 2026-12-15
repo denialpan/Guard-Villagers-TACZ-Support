@@ -26,7 +26,17 @@ sourceSets.main.resources {
 }
 
 repositories {
-    // Add here additional repositories if required by some of the dependencies below.
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = "Modrinth"
+                url = "https://api.modrinth.com/maven"
+            }
+        }
+        filter {
+            includeGroup "maven.modrinth"
+        }
+    }
 }
 
 base {
@@ -103,10 +113,10 @@ dependencies {
     // And its provides the option to then use net.minecraft as the group, and one of; client, server or joined as the module name, plus the game version as version.
     // For all intends and purposes: You can treat this dependency as if it is a normal library you would use.
     implementation "net.neoforged:neoforge:${neo_version}"
-    compileOnly files("run/client/mods/guardvillagers-2.4.7-1.21.1.jar")
-    compileOnly files("run/client/mods/tacz-neoforge-1.21.1-1.1.8-r2.jar")
-    localRuntime files("run/client/mods/guardvillagers-2.4.7-1.21.1.jar")
-    localRuntime files("run/client/mods/tacz-neoforge-1.21.1-1.1.8-r2.jar")
+
+    // Required mod dependencies for Minecraft 1.21.1 / NeoForge.
+    implementation "maven.modrinth:H1sntfo8:zRqiO7Nj" // Guard Villagers 2.4.13
+    implementation "maven.modrinth:SzzJttH8:ynVt8gti" // TaCZ 1.2.0-hotfix2
 
     // Example optional mod dependency with JEI
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime

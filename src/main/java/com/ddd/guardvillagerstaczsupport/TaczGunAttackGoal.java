@@ -35,6 +35,7 @@ import tallestegg.guardvillagers.common.entities.Guard;
 
 import java.lang.reflect.Method;
 import java.util.EnumSet;
+import java.util.Set;
 
 public class TaczGunAttackGoal extends Goal {
     private static final int FAILED_ATTACK_RETRY_TICKS = 2;
@@ -44,6 +45,10 @@ public class TaczGunAttackGoal extends Goal {
     private static final int FRIENDLY_FIRE_REPOSITION_RADIUS = 3;
     private static final int BLOCKED_VIEW_REPOSITION_RADIUS = 5;
     private static final int BLOCKED_VIEW_REPOSITION_ATTEMPTS = 16;
+    private static final Set<ResourceLocation> TACZ_AMMO_STORAGE_BLOCK_IDS = Set.of(
+            ResourceLocation.fromNamespaceAndPath("tacz", "ammo_storage"),
+            ResourceLocation.fromNamespaceAndPath("tacz", "ammo_storage_gold"),
+            ResourceLocation.fromNamespaceAndPath("tacz", "ammo_storage_diamond"));
 
     private final Guard guard;
     private int attackTime;
@@ -762,6 +767,11 @@ public class TaczGunAttackGoal extends Goal {
     private boolean isSearchableBlockEntity(BlockEntity blockEntity) {
         if (blockEntity == null) {
             return false;
+        }
+
+        ResourceLocation blockId = BuiltInRegistries.BLOCK.getKey(blockEntity.getBlockState().getBlock());
+        if (TACZ_AMMO_STORAGE_BLOCK_IDS.contains(blockId)) {
+            return true;
         }
 
         ResourceLocation id = BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(blockEntity.getType());
