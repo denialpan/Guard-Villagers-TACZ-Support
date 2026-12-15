@@ -106,6 +106,7 @@ public class PillagerTaczGunAttackGoal extends Goal {
             return;
         }
 
+        this.aimAtWithInaccuracy(target);
         this.prepareInfiniteAmmo(gunStack);
         ShootResult result = operator.shoot(this.pillager::getXRot, this.pillager::getYRot);
         if (result == ShootResult.NOT_DRAW || result == ShootResult.IS_DRAWING) {
@@ -176,6 +177,14 @@ public class PillagerTaczGunAttackGoal extends Goal {
     }
 
     private void aimAt(LivingEntity target) {
+        this.aimAt(target, 0.0F);
+    }
+
+    private void aimAtWithInaccuracy(LivingEntity target) {
+        this.aimAt(target, Config.PILLAGER_TACZ_INACCURACY_DEGREES.get().floatValue());
+    }
+
+    private void aimAt(LivingEntity target, float spread) {
         double dx = target.getX() - this.pillager.getX();
         double dy = target.getEyeY() - this.pillager.getEyeY();
         double dz = target.getZ() - this.pillager.getZ();
@@ -183,9 +192,20 @@ public class PillagerTaczGunAttackGoal extends Goal {
         float yaw = (float)(Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90.0F;
         float pitch = (float)(-(Mth.atan2(dy, horizontalDistance) * Mth.RAD_TO_DEG));
 
+        yaw += this.randomOffset(spread);
+        pitch += this.randomOffset(spread);
+
         this.pillager.setYRot(yaw);
         this.pillager.setYHeadRot(yaw);
         this.pillager.yBodyRot = yaw;
         this.pillager.setXRot(pitch);
+    }
+
+    private float randomOffset(float maxDegrees) {
+        if (maxDegrees <= 0.0F) {
+            return 0.0F;
+        }
+
+        return (this.pillager.getRandom().nextFloat() * 2.0F - 1.0F) * maxDegrees;
     }
 }

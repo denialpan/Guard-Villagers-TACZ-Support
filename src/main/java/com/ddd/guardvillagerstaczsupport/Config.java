@@ -81,7 +81,7 @@ public class Config {
 
     public static final ModConfigSpec.DoubleValue ZOMBIE_TACZ_INACCURACY_DEGREES = BUILDER
             .comment("Maximum random yaw/pitch offset in degrees applied when TACZ-armed zombies fire.")
-            .defineInRange("zombie_tacz_inaccuracy_degrees", 8.0D, 0.0D, 45.0D);
+            .defineInRange("zombie_tacz_inaccuracy_degrees", 12.0D, 0.0D, 45.0D);
 
     public static final ModConfigSpec.BooleanValue PILLAGER_TACZ_ENABLED = BUILDER
             .comment("Enables custom TACZ pillager behavior, including TACZ weapon spawning, firing AI, and custom drops.")
@@ -110,6 +110,10 @@ public class Config {
     public static final ModConfigSpec.IntValue PILLAGER_TACZ_AMMO_DROP_MAX = BUILDER
             .comment("Maximum compatible TACZ ammo items dropped when a TACZ-armed pillager drops ammo.")
             .defineInRange("pillager_tacz_ammo_drop_max", 12, 0, 256);
+
+    public static final ModConfigSpec.DoubleValue PILLAGER_TACZ_INACCURACY_DEGREES = BUILDER
+            .comment("Maximum random yaw/pitch offset in degrees applied when TACZ-armed pillagers fire.")
+            .defineInRange("pillager_tacz_inaccuracy_degrees", 8.0D, 0.0D, 45.0D);
 
     static final ModConfigSpec SPEC = BUILDER.build();
 }

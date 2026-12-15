@@ -56,6 +56,8 @@
   "guardvillagerstaczsupport.configuration.pillager_tacz_ammo_drop_min": "pillager ammo drop minimum",
   "guardvillagerstaczsupport.configuration.pillager_tacz_ammo_drop_min.tooltip": "Minimum compatible ammo items dropped when an armed pillager drops ammo.",
   "guardvillagerstaczsupport.configuration.pillager_tacz_ammo_drop_max": "pillager ammo drop maximum",
-  "guardvillagerstaczsupport.configuration.pillager_tacz_ammo_drop_max.tooltip": "Maximum compatible ammo items dropped when an armed pillager drops ammo."
+  "guardvillagerstaczsupport.configuration.pillager_tacz_ammo_drop_max.tooltip": "Maximum compatible ammo items dropped when an armed pillager drops ammo.",
+  "guardvillagerstaczsupport.configuration.pillager_tacz_inaccuracy_degrees": "pillager inaccuracy degrees",
+  "guardvillagerstaczsupport.configuration.pillager_tacz_inaccuracy_degrees.tooltip": "Maximum random yaw and pitch offset in degrees applied when armed pillagers fire."
 
 }
