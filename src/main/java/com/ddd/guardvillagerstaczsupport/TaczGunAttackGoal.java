@@ -8,6 +8,7 @@ import com.tacz.guns.api.item.IAmmoBox;
 import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.api.item.builder.AmmoItemBuilder;
 import com.tacz.guns.api.item.gun.FireMode;
+import com.tacz.guns.config.sync.SyncConfig;
 import com.tacz.guns.resource.CommonAssetsManager;
 import com.tacz.guns.resource.index.CommonGunIndex;
 import net.minecraft.core.BlockPos;
@@ -877,6 +878,14 @@ public class TaczGunAttackGoal extends Goal {
 
     private boolean hasIncompatibleOffhandAmmo(ItemStack gunStack) {
         ItemStack offhandStack = this.guard.guardInventory.getItem(GUARD_OFFHAND_INVENTORY_SLOT);
+        IAmmoBox ammoBox = offhandStack.getItem() instanceof IAmmoBox box ? box : null;
+        if (ammoBox != null && !ammoBox.isCreative(offhandStack) && !ammoBox.isAllTypeCreative(offhandStack)
+                && (ammoBox.getAmmoCount(offhandStack) <= 0
+                || ammoBox.getAmmoId(offhandStack).equals(DefaultAssets.EMPTY_AMMO_ID))) {
+            // Keep an empty finite ammo box in the offhand so an infinite source can refill it.
+            return false;
+        }
+
         return !offhandStack.isEmpty()
                 && this.isAmmoItem(offhandStack)
                 && !this.isCompatibleAmmoStack(gunStack, offhandStack);
@@ -1230,7 +1239,7 @@ public class TaczGunAttackGoal extends Goal {
             }
 
             if (ammoBox.isCreative(stack) || ammoBox.isAllTypeCreative(stack)) {
-                this.insertIntoGuardInventory(stack.copyWithCount(1));
+                this.supplyCreativeAmmo(gunStack);
                 continue;
             }
 
@@ -1264,7 +1273,7 @@ public class TaczGunAttackGoal extends Goal {
             }
 
             if (ammoBox.isCreative(stack) || ammoBox.isAllTypeCreative(stack)) {
-                this.insertIntoGuardInventory(stack.copyWithCount(1));
+                this.supplyCreativeAmmo(gunStack);
                 continue;
             }
 
@@ -1300,6 +1309,50 @@ public class TaczGunAttackGoal extends Goal {
             }
             blockEntity.setChanged();
         }
+    }
+
+    private void supplyCreativeAmmo(ItemStack gunStack) {
+        ResourceLocation ammoId = this.getAmmoIdForGun(gunStack);
+        if (ammoId == null) {
+            return;
+        }
+
+        ItemStack ammoStack = AmmoItemBuilder.create().setId(ammoId).build();
+        if (ammoStack.isEmpty()) {
+            return;
+        }
+
+        ItemStack offhandStack = this.guard.guardInventory.getItem(GUARD_OFFHAND_INVENTORY_SLOT);
+        IAmmoBox offhandAmmoBox = offhandStack.getItem() instanceof IAmmoBox box ? box : null;
+        if (offhandAmmoBox != null && !offhandAmmoBox.isCreative(offhandStack)
+                && !offhandAmmoBox.isAllTypeCreative(offhandStack)) {
+            ResourceLocation boxAmmoId = offhandAmmoBox.getAmmoId(offhandStack);
+            if (boxAmmoId.equals(DefaultAssets.EMPTY_AMMO_ID) || boxAmmoId.equals(ammoId)) {
+                long levelMultiplier = (long)Math.max(0, offhandAmmoBox.getAmmoLevel(offhandStack)) + 1L;
+                long capacity = (long)ammoStack.getMaxStackSize()
+                        * SyncConfig.AMMO_BOX_STACK_SIZE.get()
+                        * levelMultiplier;
+                int filledCount = (int)Math.min(Integer.MAX_VALUE, capacity);
+                offhandAmmoBox.setAmmoId(offhandStack, ammoId);
+                offhandAmmoBox.setAmmoCount(offhandStack, filledCount);
+                this.guard.guardInventory.setChanged();
+                return;
+            }
+        }
+
+        ammoStack.setCount(ammoStack.getMaxStackSize());
+        this.insertIntoGuardInventory(ammoStack);
+    }
+
+    private ResourceLocation getAmmoIdForGun(ItemStack gunStack) {
+        IGun gun = IGun.getIGunOrNull(gunStack);
+        if (gun == null) {
+            return null;
+        }
+
+        ResourceLocation gunId = gun.getGunId(gunStack);
+        CommonGunIndex gunIndex = gunId != null ? CommonAssetsManager.get().getGunIndex(gunId) : null;
+        return gunIndex != null && gunIndex.getGunData() != null ? gunIndex.getGunData().getAmmoId() : null;
     }
 
     private ItemStack insertIntoGuardInventory(ItemStack stack) {
